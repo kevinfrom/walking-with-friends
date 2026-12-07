@@ -1,5 +1,9 @@
 package main
 
+import (
+	"fmt"
+)
+
 func main() {
-	// @todo: implement client
+	fmt.Println("Hello world!")
 }
