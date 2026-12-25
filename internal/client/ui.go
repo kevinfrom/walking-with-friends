@@ -63,13 +63,13 @@ func (u *ui) Draw(screen *ebiten.Image) {
 	state := u.conn.State()
 
 	for _, c := range state.GetCoins() {
-		vector.DrawFilledCircle(screen,
+		vector.FillCircle(screen,
 			float32(c.GetX()*cell+cell/2), float32(c.GetY()*cell+cell/2),
 			cell/4, color.RGBA{255, 215, 0, 255}, true)
 	}
 	for _, p := range state.GetPlayers() {
 		x, y := int(p.GetX())*cell, int(p.GetY())*cell
-		vector.DrawFilledRect(screen, float32(x), float32(y), cell, cell, colors[p.GetId()-1], false)
+		vector.FillRect(screen, float32(x), float32(y), cell, cell, colors[p.GetId()-1], false)
 		ebitenutil.DebugPrintAt(screen, strconv.Itoa(int(p.GetScore())), x+y, y+4)
 
 		// Name above the square, or below it on the top row
