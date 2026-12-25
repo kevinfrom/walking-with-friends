@@ -16,8 +16,8 @@ const (
 
 // Entry is one row of the leaderboard
 type Entry struct {
-	Name   string
-	Points int64
+	Name   string `json:"name"`
+	Points int64  `json:"points"`
 }
 
 // Gain is points earned by one player
