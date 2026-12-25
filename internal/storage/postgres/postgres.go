@@ -47,12 +47,16 @@ func (s *Store) Add(ctx context.Context, gains []leaderboard.Gain) error {
 		ids[i], names[i], points[i] = g.PlayerID.String(), g.Name, g.Points
 	}
 
+	// One statement, so points and notification succeed or fail together
 	_, err := s.pool.Exec(ctx, `
-		INSERT INTO player_scores (player_id, name, points)
-		SELECT * FROM unnest($1::text[]::uuid[], $2::text[], $3::bigint[])
-		ON CONFLICT (player_id) DO UPDATE
-		SET NAME = EXCLUDED.name,
-			points = player_scores.points + EXCLUDED.points`, ids, names, points)
+		WITH saved AS (
+			INSERT INTO player_scores (player_id, name, points)
+			SELECT * FROM unnest($1::text[]::uuid[], $2::text[], $3::bigint[])
+			ON CONFLICT (player_id) DO UPDATE
+			SET name = EXCLUDED.name,
+				points = player_scores.points + EXCLUDED.points
+		)
+		SELECT pg_notify('leaderboard', '')`, ids, names, points)
 	return err
 }
 
