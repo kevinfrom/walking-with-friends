@@ -12,7 +12,7 @@ import (
 	"walking-with-friends/pb"
 
 	"github.com/google/uuid"
-	"github.com/segmentio/encoding/proto"
+	"google.golang.org/protobuf/proto"
 )
 
 const tickRate = 100 * time.Millisecond

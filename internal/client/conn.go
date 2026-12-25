@@ -10,7 +10,7 @@ import (
 	"walking-with-friends/internal/shared/utils"
 	"walking-with-friends/pb"
 
-	"github.com/segmentio/encoding/proto"
+	"google.golang.org/protobuf/proto"
 )
 
 type Conn struct {
