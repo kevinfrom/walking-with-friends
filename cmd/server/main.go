@@ -53,7 +53,7 @@ func run(cfg server.Config, logger *slog.Logger) error {
 		defer close(done)
 		scores.Run(scoresCtx)
 	}()
-	go func() {
+	defer func() {
 		stopScores()
 		<-done
 	}()
