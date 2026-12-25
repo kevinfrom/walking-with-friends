@@ -70,3 +70,23 @@ func (s *Store) Top(ctx context.Context, limit int) ([]leaderboard.Entry, error)
 	}
 	return pgx.CollectRows(rows, pgx.RowToStructByPos[leaderboard.Entry])
 }
+
+// Watch calls onChange once when it starts listening, then after every save.
+// It blocks until ctx is cancelled or the connection fails.
+func (s *Store) Watch(ctx context.Context, onChange func()) error {
+	conn, err := s.pool.Acquire(ctx)
+	if err != nil {
+		return err
+	}
+	defer conn.Release()
+
+	if _, err := conn.Exec(ctx, "LISTEN leaderboard"); err != nil {
+		return err
+	}
+	for {
+		onChange()
+		if _, err := conn.Conn().WaitForNotification(ctx); err != nil {
+			return err
+		}
+	}
+}
