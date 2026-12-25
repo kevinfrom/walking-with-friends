@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Leaderboard</title>
+  <style>
+    body { background: #1e1e28; color: #eee; font: 18px system-ui, sans-serif;
+           max-width: 480px; margin: 48px auto; padding: 0 16px; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 10px 8px; text-align: left; border-bottom: 1px solid #3a3a48; }
+    th:last-child, td:last-child { text-align: right; }
+    td:last-child { color: #ffd700; font-variant-numeric: tabular-nums; }
+    #status { color: #a5a5b5; font-size: 14px; }
+  </style>
+</head>
+<body>
+  <h1>Walking With Friends</h1>
+  <table>
+    <thead><tr><th>#</th><th>Player</th><th>Coins</th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+  <p id="status" role="status">Connecting…</p>
+
+  <script>
+    const rows = document.querySelector("#rows");
+    const status = document.querySelector("#status");
+    const source = new EventSource("/api/leaderboard/events");
+
+    source.onopen = () => { status.textContent = "Live"; };
+    source.onerror = () => { status.textContent = "Reconnecting…"; };
+    source.onmessage = (event) => {
+      const entries = JSON.parse(event.data);
+      rows.replaceChildren(...entries.map((entry, i) => {
+        const tr = document.createElement("tr");
+        for (const value of [i + 1, entry.name, entry.points]) {
+          // textContent, because players choose their own names
+          tr.insertCell().textContent = value;
+        }
+        return tr;
+      }));
+    };
+  </script>
+</body>
+</html>
