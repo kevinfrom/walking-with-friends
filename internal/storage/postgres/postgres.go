@@ -58,7 +58,7 @@ func (s *Store) Add(ctx context.Context, gains []leaderboard.Gain) error {
 
 func (s *Store) Top(ctx context.Context, limit int) ([]leaderboard.Entry, error) {
 	rows, err := s.pool.Query(ctx, `
-		SELECT name, points FROM player_points
+		SELECT name, points FROM player_scores
 		ORDER BY points DESC, name
 		LIMIT $1`, limit)
 	if err != nil {
